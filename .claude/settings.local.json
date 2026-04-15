@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc -l \"c:/Users/team/OneDrive/Desktop/Anurag/flow-builder/\"*.html)"
+    ]
+  }
+}

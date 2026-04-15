@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Creative Intelligence Console</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0e0f10;
+    --panel: #181a1c;
+    --panel-2: #1e2123;
+    --inset: #0a0b0c;
+    --line: #2a2d30;
+    --text: #d8dde2;
+    --muted: #7a8088;
+    --accent: #4dd0e1;
+  }
+  html, body {
+    width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 40%, #1a1c1e 0%, #0a0b0c 80%);
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+
+  .console {
+    width: 920px;
+    background: linear-gradient(180deg, #1c1f21 0%, #131517 100%);
+    border-radius: 36px;
+    padding: 22px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.05),
+      inset 0 -1px 0 rgba(0,0,0,0.6),
+      0 30px 80px rgba(0,0,0,0.7),
+      0 0 0 1px #000;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+
+  /* ===== TOP BAR ===== */
+  .topbar {
+    display: grid;
+    grid-template-columns: 220px 1fr 220px;
+    align-items: center;
+    gap: 18px;
+  }
+  .inset-bar {
+    height: 44px;
+    border-radius: 14px;
+    background: var(--inset);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.8),
+      inset 0 -1px 0 rgba(255,255,255,0.04),
+      0 1px 0 rgba(255,255,255,0.04);
+  }
+  .nav {
+    display: flex; justify-content: center; gap: 42px;
+    font-size: 12px; letter-spacing: 2.5px; color: var(--muted);
+    font-weight: 500;
+  }
+  .nav a { color: inherit; text-decoration: none; transition: color .2s; }
+  .nav a:hover { color: var(--text); }
+
+  .toggle {
+    height: 44px;
+    border-radius: 22px;
+    background: var(--inset);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.8),
+      0 1px 0 rgba(255,255,255,0.04);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px;
+    cursor: pointer;
+  }
+  .toggle .dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #2a2d30, #050505);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.1), 0 1px 2px #000;
+    margin-left: 6px;
+  }
+  .toggle .label {
+    flex: 1; text-align: center;
+    font-size: 11px; letter-spacing: 2px; font-weight: 600;
+    color: #cfd5da;
+  }
+  .toggle .pill {
+    width: 44px; height: 22px; border-radius: 12px;
+    background: linear-gradient(180deg, #6ee7f0, #2aa9b8);
+    box-shadow: 0 0 12px rgba(77,208,225,0.5), inset 0 -2px 0 rgba(0,0,0,0.2);
+  }
+
+  /* ===== MAIN ROW ===== */
+  .main {
+    display: grid;
+    grid-template-columns: 110px 1fr 200px;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  /* knobs column */
+  .knob-col {
+    display: flex; gap: 10px;
+    background: linear-gradient(180deg, #1a1d1f, #121416);
+    border-radius: 22px;
+    padding: 16px 12px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.04),
+      inset 0 -1px 0 rgba(0,0,0,0.6);
+  }
+  .knobs {
+    display: flex; flex-direction: column; gap: 14px; align-items: center;
+  }
+  .knob {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #3a3d40, #0e0f10 75%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.1),
+      inset 0 -2px 4px rgba(0,0,0,0.8),
+      0 2px 4px rgba(0,0,0,0.6);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    cursor: pointer;
+  }
+  .knob::after {
+    content: ''; width: 2px; height: 10px;
+    background: #6a7076; border-radius: 1px;
+    transform-origin: center 14px;
+    transform: translateY(-4px) rotate(-30deg);
+  }
+  .knob.toggle-on::after {
+    background: #4dd0e1; box-shadow: 0 0 4px var(--accent);
+  }
+
+  /* slider */
+  .slider {
+    width: 18px;
+    border-radius: 12px;
+    background: var(--inset);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.8), inset 0 -1px 0 rgba(255,255,255,0.03);
+    position: relative;
+    margin-top: 4px;
+  }
+  .slider .handle {
+    position: absolute;
+    width: 18px; height: 26px;
+    background: linear-gradient(180deg, #f5f7f9, #b8bdc2);
+    border-radius: 5px;
+    top: 8px;
+    box-shadow:
+      0 2px 4px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(255,255,255,0.6),
+      inset 0 -1px 0 rgba(0,0,0,0.2);
+  }
+
+  .slider-cyan {
+    width: 12px;
+    border-radius: 8px;
+    background: var(--inset);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.8);
+    position: relative;
+    margin-top: 4px;
+  }
+  .slider-cyan::before {
+    content: '';
+    position: absolute; left: 3px; right: 3px;
+    top: 8px; bottom: 8px;
+    background: linear-gradient(180deg, #2a4a52, #1a3038);
+    border-radius: 4px;
+    box-shadow: 0 0 8px rgba(77,208,225,0.25);
+  }
+  .slider-cyan .handle {
+    position: absolute;
+    width: 12px; height: 18px;
+    top: 50%; transform: translateY(-50%);
+    background: linear-gradient(180deg, #4dd0e1, #1a7a86);
+    border-radius: 3px;
+    box-shadow: 0 0 8px rgba(77,208,225,0.6);
+  }
+
+  .toggle-row {
+    display: flex; gap: 8px; align-items: center;
+  }
+  .mini-toggle {
+    width: 36px; height: 18px; border-radius: 12px;
+    background: var(--inset);
+    box-shadow: inset 0 2px 3px rgba(0,0,0,0.8);
+    position: relative;
+  }
+  .mini-toggle .ball {
+    position: absolute; width: 14px; height: 14px; border-radius: 50%;
+    top: 2px;
+    background: radial-gradient(circle at 30% 30%, #f0f3f6, #9aa0a6);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.6);
+  }
+  .mini-toggle.left .ball { left: 2px; }
+  .mini-toggle.right .ball {
+    right: 2px;
+    background: radial-gradient(circle at 30% 30%, #6ee7f0, #1a7a86);
+    box-shadow: 0 0 6px rgba(77,208,225,0.7);
+  }
+
+  /* ===== CENTER SCREEN ===== */
+  .screen {
+    background:
+      radial-gradient(circle at 50% 40%, rgba(255,255,255,0.02), transparent 70%),
+      linear-gradient(180deg, #1c1f21, #0e1012);
+    border-radius: 22px;
+    padding: 38px 30px;
+    box-shadow:
+      inset 0 2px 6px rgba(0,0,0,0.8),
+      inset 0 -1px 0 rgba(255,255,255,0.04),
+      0 0 0 1px rgba(0,0,0,0.6);
+    position: relative;
+    text-align: center;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    min-height: 230px;
+  }
+  .screen::before {
+    content: '';
+    position: absolute; inset: 14px;
+    background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+    background-size: 12px 12px;
+    border-radius: 14px;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  .screen > * { position: relative; z-index: 1; }
+  .screen h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 500;
+    font-size: 34px;
+    letter-spacing: 0.5px;
+    background: linear-gradient(180deg, #f0f3f6, #aab0b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  .screen p {
+    color: var(--muted);
+    font-size: 13px; line-height: 1.6;
+    max-width: 340px;
+    margin: 0 auto 24px;
+  }
+  .btn-row { display: flex; gap: 14px; }
+  .btn {
+    padding: 11px 22px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #1f2326, #0e1012);
+    color: #cfd5da;
+    font-size: 11px; letter-spacing: 1.8px; font-weight: 600;
+    border: none;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.08),
+      inset 0 -1px 0 rgba(0,0,0,0.6),
+      0 2px 4px rgba(0,0,0,0.5);
+    transition: transform 0.15s;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(1px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.8); }
+
+  /* ===== RIGHT MODULE ===== */
+  .right-col {
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .label {
+    font-size: 9px; letter-spacing: 2px; color: var(--muted);
+    text-align: center;
+    font-weight: 600;
+  }
+  .display {
+    flex: 1;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #0a0b0c, #050606);
+    box-shadow:
+      inset 0 3px 8px rgba(0,0,0,0.9),
+      inset 0 -1px 0 rgba(255,255,255,0.03),
+      0 0 0 1px rgba(0,0,0,0.6);
+    min-height: 130px;
+    position: relative;
+    overflow: hidden;
+  }
+  .display::after {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 40%;
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent);
+    border-radius: 18px 18px 0 0;
+  }
+  .small-knobs {
+    display: flex; justify-content: space-around;
+    padding: 4px 0;
+  }
+
+  /* ===== BOTTOM PAD ===== */
+  .pad-row {
+    display: grid;
+    grid-template-columns: 1fr 200px;
+    gap: 18px;
+    align-items: stretch;
+  }
+  .trackpad {
+    height: 200px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #16191b, #0c0e10);
+    box-shadow:
+      inset 0 3px 8px rgba(0,0,0,0.9),
+      inset 0 -1px 0 rgba(255,255,255,0.04),
+      0 0 0 1px rgba(0,0,0,0.6);
+    position: relative;
+    overflow: hidden;
+  }
+  .trackpad::before {
+    content: '';
+    position: absolute; inset: 16px;
+    background-image: radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px);
+    background-size: 14px 14px;
+    border-radius: 14px;
+  }
+
+  .dial-wrap {
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, #1a1d1f, #0e1012);
+    border-radius: 22px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.04),
+      inset 0 -1px 0 rgba(0,0,0,0.6);
+  }
+  .dial {
+    width: 130px; height: 130px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, #2a2d30, #0a0b0c 70%);
+    box-shadow:
+      inset 0 2px 4px rgba(255,255,255,0.08),
+      inset 0 -4px 12px rgba(0,0,0,0.9),
+      0 8px 20px rgba(0,0,0,0.7),
+      0 0 0 1px rgba(0,0,0,0.8);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .dial:hover { transform: scale(1.02); }
+  .dial-inner {
+    width: 70px; height: 70px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 30%, #1a1c1e, #000 80%);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.9),
+      0 1px 0 rgba(255,255,255,0.05);
+  }
+</style>
+</head>
+<body>
+
+<div class="console">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="inset-bar"></div>
+    <nav class="nav">
+      <a href="#">HOME</a>
+      <a href="#">SERVICE</a>
+      <a href="#">CONTACT</a>
+      <a href="#">ABOUT</a>
+    </nav>
+    <div class="toggle">
+      <div class="dot"></div>
+      <div class="label">LAUNCH SITE</div>
+      <div class="pill"></div>
+    </div>
+  </div>
+
+  <!-- MAIN ROW -->
+  <div class="main">
+    <!-- Left knob column -->
+    <div class="knob-col">
+      <div class="knobs">
+        <div class="knob"></div>
+        <div class="knob"></div>
+        <div class="knob toggle-on">
+          <div class="toggle-row" style="position:absolute;">
+          </div>
+        </div>
+        <div class="knob"></div>
+      </div>
+      <div class="knobs" style="justify-content: space-between;">
+        <div class="slider" style="height: 70px;">
+          <div class="handle"></div>
+        </div>
+        <div class="slider-cyan" style="height: 130px;">
+          <div class="handle"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Center screen -->
+    <div class="screen">
+      <h1>Creative Intelligence Console</h1>
+      <p>We craft immersive, interactive digital experiences for leading brands.</p>
+      <div class="btn-row">
+        <button class="btn">VIEW OUR WORK</button>
+        <button class="btn">BOOK CALL</button>
+      </div>
+    </div>
+
+    <!-- Right module -->
+    <div class="right-col">
+      <div class="label">ANALYTICS SYNC</div>
+      <div class="display"></div>
+      <div class="small-knobs">
+        <div class="knob"></div>
+        <div class="knob"></div>
+        <div class="knob"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM ROW -->
+  <div class="pad-row">
+    <div class="trackpad"></div>
+    <div class="dial-wrap">
+      <div class="dial">
+        <div class="dial-inner"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

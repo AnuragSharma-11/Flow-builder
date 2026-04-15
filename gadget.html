@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Flow Engine — Find where your product is losing users</title>
+<style>
+  :root{
+    --bg:#070a0e;
+    --bg-2:#0a0e13;
+    --panel:#0f141a;
+    --panel-2:#141a22;
+    --line:rgba(255,255,255,.05);
+    --line-2:rgba(255,255,255,.09);
+    --line-3:rgba(255,255,255,.14);
+    --ink:#eaf3f5;
+    --ink-dim:#9fb3b8;
+    --mute:#5b6b73;
+    --mute-2:#3a464d;
+    --accent:#2dd4bf;
+    --accent-2:#14b8a6;
+    --accent-glow:rgba(45,212,191,.4);
+    --accent-soft:rgba(45,212,191,.1);
+    --green:#3ddc97;
+    --amber:#ffb547;
+    --danger:#ff5c78;
+    --mono: ui-monospace, "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+    --sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;font-family:var(--sans);color:var(--ink);background:#03050a;}
+  body{
+    display:flex;align-items:center;justify-content:center;padding:24px 20px;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(45,212,191,.07), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 100% 100%, rgba(45,212,191,.05), transparent 60%),
+      #03050a;
+    position:relative;
+  }
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='0.4'/></svg>");
+    opacity:.04;mix-blend-mode:overlay;
+  }
+
+  .gadget{
+    width:min(1380px,100%);
+    background:linear-gradient(180deg, #0d1218 0%, #07090c 100%);
+    border-radius:16px;
+    border:1px solid var(--line-3);
+    overflow:hidden;
+    box-shadow:0 50px 120px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.04);
+    position:relative;z-index:2;
+    display:flex;flex-direction:column;
+  }
+
+  /* ===== Topbar ===== */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 16px;
+    background:linear-gradient(180deg, #131820 0%, #0c1117 100%);
+    border-bottom:1px solid var(--line);
+  }
+  .top-left{display:flex;align-items:center;gap:10px;}
+  .logo{
+    width:24px;height:24px;border-radius:6px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    display:flex;align-items:center;justify-content:center;
+    color:#04201d;font-weight:700;font-size:11px;
+    box-shadow:0 0 12px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.4);
+    font-family:var(--mono);
+  }
+  .top-left .ttl{font-size:12px;font-weight:600;letter-spacing:-.005em;}
+  .top-center{
+    display:flex;align-items:center;gap:14px;
+    font-family:var(--mono);font-size:10px;color:var(--mute);text-transform:uppercase;letter-spacing:.18em;
+  }
+  .top-center b{color:var(--ink);font-weight:600;}
+  .top-center .sep{color:var(--mute-2);}
+  .top-right{display:flex;align-items:center;gap:8px;}
+  .top-stat{
+    display:inline-flex;align-items:center;gap:5px;
+    padding:4px 8px;border-radius:5px;
+    background:rgba(255,255,255,.03);border:1px solid var(--line);
+    font-family:var(--mono);font-size:9.5px;color:var(--ink-dim);letter-spacing:.05em;
+  }
+  .top-stat .pulse{
+    width:5px;height:5px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 6px var(--accent);animation:pulseDot 2s infinite;
+  }
+  .icon-btn{
+    width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;
+    border-radius:6px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+    color:var(--ink-dim);cursor:pointer;font-size:12px;transition:.15s;
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.08);color:var(--ink);}
+
+  /* ===== Hero header ===== */
+  .hero{
+    text-align:center;padding:34px 20px 22px;
+    background:
+      radial-gradient(ellipse 60% 100% at center top, rgba(45,212,191,.07), transparent 70%);
+    border-bottom:1px solid var(--line);
+    position:relative;
+  }
+  .hero h1{
+    margin:0;font-size:clamp(28px, 3.4vw, 38px);font-weight:600;
+    letter-spacing:-.025em;color:var(--ink);line-height:1.1;
+  }
+  .hero .sub{
+    margin-top:10px;font-size:13px;color:var(--ink-dim);letter-spacing:.02em;
+  }
+  .hero .sub .arr{color:var(--accent);}
+
+  /* ===== Main 3-col layout ===== */
+  .main{
+    display:grid;
+    grid-template-columns:220px 1fr 240px;
+    gap:1px;
+    background:var(--line-2);
+    flex:1;
+  }
+
+  /* ===== Sidebar ===== */
+  .sidebar{
+    background:linear-gradient(180deg, #0e1319 0%, #080b10 100%);
+    padding:16px 12px;
+    display:flex;flex-direction:column;gap:5px;
+    min-height:600px;
+    position:relative;
+  }
+  .side-label{
+    font-family:var(--sans);font-size:11px;color:var(--ink);
+    font-weight:600;letter-spacing:-.005em;
+    padding:2px 4px 10px;
+    border-bottom:1px solid var(--line);margin-bottom:8px;
+  }
+  .side-divider{
+    margin:14px 4px 6px;font-family:var(--mono);font-size:9px;color:var(--accent);
+    text-transform:uppercase;letter-spacing:.22em;font-weight:600;
+    padding-top:10px;border-top:1px dashed rgba(45,212,191,.2);
+    display:flex;align-items:center;gap:8px;
+  }
+  .side-divider::before{
+    content:'';width:5px;height:5px;border-radius:50%;background:var(--accent);
+    box-shadow:0 0 6px var(--accent);
+  }
+  .step-row{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 10px;border-radius:8px;
+    background:linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,.005));
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-size:12px;font-weight:500;cursor:pointer;
+    transition:all .15s ease;
+    font-family:var(--sans);
+    text-align:left;width:100%;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+  }
+  .step-row .ic{
+    width:22px;height:22px;flex-shrink:0;
+    display:inline-flex;align-items:center;justify-content:center;
+    border-radius:5px;
+    background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.01));
+    border:1px solid var(--line-2);
+    color:var(--ink);font-size:11px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .step-row .lbl{flex:1;}
+  .step-row:hover{
+    background:linear-gradient(180deg, rgba(45,212,191,.08), rgba(45,212,191,.02));
+    border-color:rgba(45,212,191,.3);transform:translateX(2px);
+  }
+  .step-row:hover .ic{
+    border-color:rgba(45,212,191,.4);color:var(--accent);
+    box-shadow:0 0 8px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .step-row.danger{color:var(--danger);}
+  .step-row.danger .ic{background:linear-gradient(180deg, rgba(255,92,120,.16), rgba(255,92,120,.04));border-color:rgba(255,92,120,.3);color:var(--danger);}
+  .step-row.warn{color:var(--amber);}
+  .step-row.warn .ic{background:linear-gradient(180deg, rgba(255,181,71,.16), rgba(255,181,71,.04));border-color:rgba(255,181,71,.3);color:var(--amber);}
+  .step-row[disabled]{opacity:.32;cursor:not-allowed;pointer-events:none;}
+
+  .add-step-btn{
+    margin-top:auto;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:11px;border-radius:8px;
+    background:linear-gradient(180deg, rgba(45,212,191,.12), rgba(45,212,191,.04));
+    border:1px dashed rgba(45,212,191,.35);
+    color:var(--accent);font-family:var(--sans);font-size:12px;font-weight:600;
+    cursor:pointer;transition:.15s;
+  }
+  .add-step-btn:hover{background:rgba(45,212,191,.18);border-color:var(--accent);}
+
+  /* ===== Center canvas ===== */
+  .center{
+    background:var(--bg);
+    padding:18px;
+    display:flex;flex-direction:column;gap:14px;
+    min-width:0;position:relative;
+  }
+  .canvas{
+    position:relative;
+    flex:1;min-height:420px;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:14px;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse 70% 60% at center, rgba(45,212,191,.06), transparent 65%),
+      linear-gradient(180deg, #0a0f15 0%, #050709 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(255,255,255,.04),
+      inset 0 0 0 4px #0a0d12,
+      inset 0 0 0 5px rgba(255,255,255,.05),
+      inset 0 6px 14px rgba(0,0,0,.7),
+      inset 0 0 120px rgba(0,0,0,.55);
+    border:1px solid #000;
+  }
+  /* topographic background */
+  .canvas .topo{
+    position:absolute;inset:0;pointer-events:none;opacity:.3;
+  }
+  .canvas .topo svg{width:100%;height:100%;}
+  .canvas::before{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(0deg, rgba(255,255,255,.02) 0 1px, transparent 1px 3px);
+    mix-blend-mode:overlay;opacity:.5;
+  }
+  .canvas::after{
+    content:'';position:absolute;inset:0;pointer-events:none;border-radius:14px;
+    background:radial-gradient(ellipse 100% 100% at center, transparent 50%, rgba(0,0,0,.6) 100%);
+  }
+  .canvas-inner{position:relative;z-index:2;width:100%;height:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:30px;}
+
+  /* ===== Onboarding overlay (empty state) ===== */
+  .onboard{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:3;
+    pointer-events:none;
+  }
+  .onboard.hidden{display:none;}
+  .onboard svg.guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+  .ob-step{
+    position:absolute;display:flex;flex-direction:column;align-items:center;gap:10px;
+    pointer-events:auto;
+  }
+  .ob-num{
+    width:34px;height:34px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(180deg, rgba(45,212,191,.18), rgba(45,212,191,.04));
+    border:1.5px solid rgba(45,212,191,.5);
+    color:var(--accent);font-family:var(--mono);font-weight:700;font-size:14px;
+    box-shadow:0 0 16px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .ob-text{
+    text-align:center;
+    font-family:var(--sans);font-size:14px;font-weight:600;color:var(--ink);
+    letter-spacing:-.01em;
+  }
+  .ob-sub{
+    font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.05em;
+    margin-top:4px;
+  }
+  .ob-sub b{color:var(--ink-dim);font-weight:500;}
+  .ob1{top:18%;left:50%;transform:translateX(-50%);}
+  .ob2{bottom:14%;left:50%;transform:translateX(-50%);}
+  .ob-cta{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    pointer-events:auto;z-index:4;
+  }
+  .first-step-btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:13px 22px;border-radius:999px;
+    background:linear-gradient(180deg, rgba(45,212,191,.14), rgba(45,212,191,.04));
+    border:1.5px dashed rgba(45,212,191,.5);
+    color:var(--accent);font-family:var(--sans);font-weight:600;font-size:13px;
+    cursor:pointer;transition:.2s;
+    box-shadow:0 0 20px var(--accent-glow), inset 0 0 20px rgba(45,212,191,.05);
+    animation:breathe 2.4s ease-in-out infinite;
+  }
+  .first-step-btn:hover{
+    background:rgba(45,212,191,.2);border-color:var(--accent);color:#fff;
+  }
+
+  /* ===== Nodes (when populated) ===== */
+  .node{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:8px 14px 8px 10px;border-radius:999px;
+    background:linear-gradient(180deg, #1a2128, #0d1217);
+    border:1px solid var(--line-3);
+    color:var(--ink);font-size:12px;font-weight:500;
+    box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+    cursor:pointer;transition:transform .25s ease, box-shadow .25s ease;
+    position:relative;z-index:3;
+  }
+  .node .nbadge{
+    width:18px;height:18px;border-radius:50%;
+    background:rgba(0,0,0,.4);border:1px solid var(--line-2);
+    font-family:var(--mono);font-size:9px;color:var(--ink-dim);
+    display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .node .nic{font-size:11px;opacity:.85;}
+  .node.warn{background:linear-gradient(180deg, #4a3a1a, #2a200a);color:var(--amber);border-color:rgba(255,181,71,.35);}
+  .node.warn .nbadge{background:rgba(255,181,71,.15);border-color:rgba(255,181,71,.3);color:var(--amber);}
+  .node.danger{
+    background:linear-gradient(180deg, #4a1a22, #2a0a10);color:#ff8a99;border-color:rgba(255,92,120,.45);
+    box-shadow:0 6px 18px rgba(255,92,120,.25), inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .node.danger .nbadge{background:rgba(255,92,120,.18);border-color:rgba(255,92,120,.35);color:#ff8a99;}
+  .node.pulse{animation:nodepulse 1s ease-in-out infinite;z-index:5;}
+  .arrow{color:var(--accent);display:inline-flex;align-items:center;gap:1px;}
+  .arrow::before{content:'';width:14px;height:1px;background:linear-gradient(90deg, transparent, var(--accent));}
+  .arrow::after{content:'';width:0;height:0;border-left:5px solid var(--accent);border-top:3px solid transparent;border-bottom:3px solid transparent;}
+
+  /* canvas footer (analyze) */
+  .canvas-actions{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:0 6px;
+  }
+  .canvas-status{
+    font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.12em;text-transform:uppercase;
+    display:flex;align-items:center;gap:8px;
+  }
+  .canvas-status .led{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent);animation:pulseDot 1.6s infinite;}
+
+  /* ===== Right rail ===== */
+  .rightbar{
+    background:linear-gradient(180deg, #0e1319 0%, #080b10 100%);
+    padding:16px 12px;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .results-label{
+    font-family:var(--sans);font-size:11px;color:var(--ink);
+    font-weight:600;letter-spacing:-.005em;
+    padding:2px 4px 10px;
+    border-bottom:1px solid var(--line);margin-bottom:6px;
+  }
+  .score-card{
+    padding:10px 12px;border-radius:10px;
+    background:linear-gradient(180deg, #131920, #0b1015);
+    border:1px solid var(--line);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .score-card .head{
+    display:flex;align-items:center;justify-content:space-between;
+    font-size:11px;color:var(--ink-dim);font-weight:500;
+  }
+  .score-card .head .info{
+    color:var(--mute);font-size:9px;
+    width:14px;height:14px;display:inline-flex;align-items:center;justify-content:center;
+    border-radius:50%;border:1px solid var(--line-2);font-family:var(--mono);
+  }
+  .score-row{
+    margin-top:8px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;
+  }
+  .score-num{
+    font-size:24px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums;
+    letter-spacing:-.03em;line-height:1;
+  }
+  .score-num small{font-size:11px;color:var(--mute);font-weight:400;margin-left:2px;font-family:var(--mono);}
+  .score-spark{flex:1;}
+  .score-spark svg{width:100%;height:32px;display:block;overflow:visible;}
+  .score-foot{
+    margin-top:8px;display:flex;justify-content:space-between;align-items:center;
+    font-family:var(--mono);font-size:9px;color:var(--mute);text-transform:uppercase;letter-spacing:.1em;
+    padding-top:6px;border-top:1px dashed var(--line);
+  }
+  .score-foot .delta-up{color:var(--accent);font-weight:700;}
+  .score-foot .delta-down{color:var(--danger);font-weight:700;}
+
+  .analyze-btn{
+    margin-top:auto;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:14px;border-radius:10px;
+    background:linear-gradient(180deg, var(--accent), var(--accent-2));
+    border:1px solid rgba(45,212,191,.6);
+    color:#04201d;font-family:var(--sans);font-weight:700;font-size:13px;
+    letter-spacing:.02em;cursor:pointer;transition:.15s;
+    box-shadow:0 8px 24px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,.4), inset 0 -2px 0 rgba(0,0,0,.2);
+    text-shadow:0 1px 0 rgba(255,255,255,.2);
+  }
+  .analyze-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  .analyze-btn[disabled]{opacity:.4;cursor:not-allowed;filter:grayscale(.5);transform:none;}
+
+  /* terminal report (slides into rightbar after analyze) */
+  .report{
+    display:none;border:1px solid var(--line-2);border-radius:10px;
+    background:#050a08;overflow:hidden;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .report.show{display:block;}
+  .report-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 12px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg, rgba(45,212,191,.05), transparent);
+  }
+  .report-head .title{
+    display:flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:9px;letter-spacing:.18em;
+    color:var(--accent);text-transform:uppercase;font-weight:600;
+  }
+  .report-head .title::before{
+    content:'';width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent);
+    animation:pulseDot 1.4s infinite;
+  }
+  .term{
+    padding:10px 12px;
+    font-family:var(--mono);font-size:10px;color:#9bccc4;line-height:1.7;
+    max-height:180px;overflow:auto;
+    background:repeating-linear-gradient(0deg, transparent 0 2px, rgba(45,212,191,.015) 2px 3px);
+  }
+  .term .ln{opacity:0;animation:fade .25s forwards;display:flex;gap:6px;}
+  .term .ln .lvl{
+    flex-shrink:0;font-size:7.5px;padding:1px 4px;border-radius:2px;
+    border:1px solid currentColor;letter-spacing:.1em;text-transform:uppercase;
+    height:fit-content;margin-top:2px;color:var(--accent);
+  }
+  .term .ln .msg{flex:1;}
+  .term .ln .msg b{color:var(--ink);}
+
+  /* ===== Footer ===== */
+  .footer{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 16px;
+    background:linear-gradient(180deg, #0c1014, #060810);
+    border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.1em;
+  }
+  .footer .left, .footer .right{display:flex;align-items:center;gap:14px;}
+  .footer span b{color:var(--ink-dim);font-weight:500;}
+  .footer .led{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 6px var(--accent);}
+
+  /* ===== Result modal ===== */
+  .result-overlay{
+    display:none;position:fixed;inset:0;z-index:50;
+    background:rgba(3,5,10,.78);backdrop-filter:blur(8px);
+    align-items:center;justify-content:center;padding:24px;
+  }
+  .result-overlay.show{display:flex;}
+  .result{
+    width:min(820px, 100%);max-height:88vh;overflow:auto;
+    background:linear-gradient(180deg, #0d1116 0%, #07090c 100%);
+    border:1px solid var(--line-3);border-radius:16px;
+    box-shadow:0 60px 120px rgba(0,0,0,.7);padding:24px;
+  }
+  .result .head-row{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line);
+  }
+  .result .head-row h3{
+    margin:0;font-size:18px;font-weight:600;letter-spacing:-.02em;
+    display:flex;align-items:center;gap:10px;
+  }
+  .result .head-row h3::before{
+    content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);
+  }
+  .result .head-row .meta{font-family:var(--mono);font-size:10px;color:var(--mute);letter-spacing:.1em;}
+  .result .close{
+    background:rgba(255,255,255,.05);border:1px solid var(--line-2);border-radius:8px;
+    width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;
+    color:var(--ink-dim);font-size:14px;cursor:pointer;
+  }
+  .result-grid{display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;}
+  .result .card{
+    border-radius:10px;
+    background:linear-gradient(180deg, #131920, #0b1015);
+    border:1px solid var(--line);padding:14px;
+  }
+  .result .card.full{grid-column:1/-1;}
+  .label{font-family:var(--mono);font-size:9.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.18em;display:flex;align-items:center;justify-content:space-between;}
+  .val{font-size:13px;margin-top:7px;line-height:1.55;color:var(--ink);}
+  .pill{
+    display:inline-flex;align-items:center;gap:5px;
+    font-family:var(--mono);font-size:9px;
+    padding:3px 7px;border-radius:999px;
+    background:rgba(255,255,255,.06);color:var(--ink-dim);
+    letter-spacing:.12em;text-transform:uppercase;font-weight:600;
+  }
+  .pill::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor;}
+  .pill.high, .pill.crit{background:rgba(255,92,120,.13);color:#ff8a99;}
+  .pill.med{background:rgba(255,181,71,.13);color:var(--amber);}
+  ul.fixes{margin:8px 0 0;padding:0;list-style:none;display:grid;gap:2px;}
+  ul.fixes li{
+    font-size:12.5px;padding:8px 4px;color:var(--ink-dim);
+    border-bottom:1px dashed var(--line);
+    display:flex;align-items:flex-start;gap:10px;
+  }
+  ul.fixes li:last-child{border-bottom:none;}
+  ul.fixes li .num{
+    font-family:var(--mono);font-size:9.5px;color:var(--accent);
+    border:1px solid rgba(45,212,191,.3);background:rgba(45,212,191,.08);
+    border-radius:4px;padding:1px 5px;flex-shrink:0;margin-top:2px;
+  }
+  .cta-card{
+    grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+    gap:12px;flex-wrap:wrap;padding:14px;
+    border:1px dashed rgba(45,212,191,.3);border-radius:10px;
+    background:radial-gradient(ellipse at right, rgba(45,212,191,.08), transparent 60%);
+  }
+  .cta-card span{font-size:13px;color:var(--ink-dim);}
+  .cta-btn{
+    padding:10px 18px;border-radius:999px;
+    background:linear-gradient(180deg, var(--accent), var(--accent-2));
+    color:#04201d;font-weight:700;font-size:12.5px;
+    border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+    box-shadow:0 6px 18px var(--accent-glow);
+  }
+
+  @keyframes fade{to{opacity:1}}
+  @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.85);}}
+  @keyframes nodepulse{
+    0%,100%{box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 0 rgba(45,212,191,0);transform:translateY(0);}
+    50%{box-shadow:0 8px 20px rgba(45,212,191,.5), inset 0 1px 0 rgba(255,255,255,.15), 0 0 0 6px rgba(45,212,191,.18);transform:translateY(-2px);}
+  }
+  @keyframes breathe{
+    0%,100%{box-shadow:0 0 20px var(--accent-glow), inset 0 0 20px rgba(45,212,191,.05);transform:scale(1);}
+    50%{box-shadow:0 0 32px var(--accent-glow), inset 0 0 32px rgba(45,212,191,.1);transform:scale(1.03);}
+  }
+  @keyframes dash{to{stroke-dashoffset:-200;}}
+
+  @media(max-width:1080px){
+    .main{grid-template-columns:1fr;}
+    .topbar, .footer{flex-wrap:wrap;gap:10px;}
+    .result-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+  <div class="gadget" id="app">
+
+    <header class="topbar">
+      <div class="top-left">
+        <div class="logo">Fx</div>
+        <span class="ttl">Flow Engine</span>
+      </div>
+      <div class="top-center">
+        <span>Workspace</span><span class="sep">/</span>
+        <span>Case Studies</span><span class="sep">/</span>
+        <b>Untitled Flow</b>
+      </div>
+      <div class="top-right">
+        <div class="top-stat"><span class="pulse"></span> <span id="liveTime">--:--:--</span></div>
+        <button class="icon-btn" title="Settings">⚙</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <h1>Find where your product is losing users</h1>
+      <p class="sub">Map your product flow <span class="arr">→</span> Get instant UX diagnosis</p>
+    </section>
+
+    <div class="main">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="side-label">Add steps to your flow</div>
+        <div id="chips"></div>
+        <div class="side-divider">Special Routes</div>
+        <div id="chipsSpecial"></div>
+        <button class="add-step-btn" id="addStep">+ Add Step</button>
+      </aside>
+
+      <!-- Center -->
+      <main class="center">
+        <div class="canvas" id="canvas">
+          <div class="topo">
+            <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+              <g fill="none" stroke="rgba(45,212,191,.15)" stroke-width=".7">
+                <path d="M-20,200 Q150,140 300,180 T620,170"/>
+                <path d="M-20,230 Q160,180 300,210 T620,200"/>
+                <path d="M-20,260 Q170,220 300,240 T620,235"/>
+                <path d="M-20,290 Q180,260 300,270 T620,270"/>
+                <path d="M-20,170 Q140,100 300,150 T620,140"/>
+                <path d="M-20,140 Q130,60 300,120 T620,110"/>
+              </g>
+              <g fill="none" stroke="rgba(45,212,191,.08)" stroke-width=".5">
+                <ellipse cx="180" cy="220" rx="90" ry="40"/>
+                <ellipse cx="180" cy="220" rx="120" ry="55"/>
+                <ellipse cx="430" cy="180" rx="80" ry="35"/>
+                <ellipse cx="430" cy="180" rx="110" ry="50"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Onboarding overlay (visible when empty) -->
+          <div class="onboard" id="onboard">
+            <svg class="guide" viewBox="0 0 600 400" preserveAspectRatio="none">
+              <defs>
+                <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                  <polygon points="0 0, 6 3, 0 6" fill="rgba(45,212,191,.6)"/>
+                </marker>
+              </defs>
+              <path d="M 300,90 Q 200,150 200,200 T 300,290" stroke="rgba(45,212,191,.4)" stroke-width="1.2" stroke-dasharray="4,4" fill="none" marker-end="url(#arrowhead)"/>
+              <path d="M 300,90 Q 400,150 400,200 T 300,290" stroke="rgba(45,212,191,.25)" stroke-width="1" stroke-dasharray="3,5" fill="none"/>
+            </svg>
+
+            <div class="ob-step ob1">
+              <div class="ob-num">1</div>
+              <div class="ob-text">Start by adding your first step</div>
+              <div class="ob-sub">Example: <b>Landing → Signup → Onboarding → Checkout</b></div>
+            </div>
+
+            <div class="ob-cta">
+              <button class="first-step-btn" id="firstStep">+ Add your first step</button>
+            </div>
+
+            <div class="ob-step ob2">
+              <div class="ob-num">2</div>
+              <div class="ob-text">Build your product journey here</div>
+            </div>
+          </div>
+
+          <div class="canvas-inner" id="canvasInner"></div>
+        </div>
+
+        <div class="canvas-actions">
+          <div class="canvas-status">
+            <span class="led"></span>
+            Status: ready · <span id="stepCount" style="color:var(--ink);">0</span> / 5 steps
+          </div>
+          <button class="icon-btn" id="reset" style="font-size:11px;width:auto;padding:0 12px;height:28px;">Clear ×</button>
+        </div>
+      </main>
+
+      <!-- Right rail -->
+      <aside class="rightbar">
+        <div class="results-label">Results</div>
+
+        <div class="score-card">
+          <div class="head"><span>Conversion Score</span><span class="info">i</span></div>
+          <div class="score-row">
+            <div class="score-num"><span id="convVal">0</span><small>%</small></div>
+            <div class="score-spark">
+              <svg viewBox="0 0 100 32" preserveAspectRatio="none">
+                <polyline id="convSpark" fill="none" stroke="var(--accent)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <polyline id="convArea" fill="rgba(45,212,191,.12)" stroke="none"/>
+              </svg>
+            </div>
+          </div>
+          <div class="score-foot"><span>vs baseline</span><span class="delta-up" id="convDelta">+0%</span></div>
+        </div>
+
+        <div class="score-card">
+          <div class="head"><span>Drop-off Risk</span><span class="info">i</span></div>
+          <div class="score-row">
+            <div class="score-num" style="color:#ff8a99"><span id="riskVal">0</span><small>%</small></div>
+            <div class="score-spark">
+              <svg viewBox="0 0 100 32" preserveAspectRatio="none">
+                <polyline id="riskSpark" fill="none" stroke="#ff8a99" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <polyline id="riskArea" fill="rgba(255,92,120,.12)" stroke="none"/>
+              </svg>
+            </div>
+          </div>
+          <div class="score-foot"><span>trend 7d</span><span class="delta-down" id="riskDelta">+0%</span></div>
+        </div>
+
+        <div class="score-card">
+          <div class="head"><span>Clarity</span><span class="info">i</span></div>
+          <div class="score-row">
+            <div class="score-num" style="color:var(--green)"><span id="clarVal">0</span><small>%</small></div>
+            <div class="score-spark">
+              <svg viewBox="0 0 100 32" preserveAspectRatio="none">
+                <polyline id="clarSpark" fill="none" stroke="var(--green)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+                <polyline id="clarArea" fill="rgba(61,220,151,.12)" stroke="none"/>
+              </svg>
+            </div>
+          </div>
+          <div class="score-foot"><span>signal</span><span class="delta-up" id="clarDelta">--</span></div>
+        </div>
+
+        <div class="report" id="report">
+          <div class="report-head">
+            <div class="title">Diagnosis</div>
+          </div>
+          <div class="term" id="term"></div>
+        </div>
+
+        <button class="analyze-btn" id="run" disabled>Analyze my flow →</button>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <div class="left">
+        <span class="led"></span>
+        <span><b>READY</b></span>
+        <span>FLOW <b id="footFlow">empty</b></span>
+        <span>NODES <b id="footNodes">0</b></span>
+      </div>
+      <div class="right">
+        <span>Press <b>↵</b> to analyze</span>
+        <span>v2.4.1 · build 9af3</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Result modal -->
+  <div class="result-overlay" id="resultOverlay">
+    <div class="result" id="result">
+      <div class="head-row">
+        <h3>Diagnosis Complete</h3>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="meta">Generated · <span id="reportTime">--:--:--</span></span>
+          <button class="close" id="closeResult">×</button>
+        </div>
+      </div>
+      <div class="result-grid">
+        <div class="card">
+          <div class="label">Primary Issue <span class="pill" id="impactPill">-</span></div>
+          <div class="val" id="primary">-</div>
+        </div>
+        <div class="card">
+          <div class="label">Reason</div>
+          <div class="val" id="reason">-</div>
+        </div>
+        <div class="card">
+          <div class="label">Impact</div>
+          <div class="val" id="impactText">-</div>
+        </div>
+        <div class="card full">
+          <div class="label">Recommended Fixes <span class="pill" style="background:rgba(61,220,151,.13);color:var(--green)">actionable</span></div>
+          <ul class="fixes" id="fixes"></ul>
+        </div>
+        <div class="cta-card">
+          <span>Want us to fix this flow?</span>
+          <button class="cta-btn" id="auditBottom">Get full audit →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const STEPS_MAIN = [
+  {id:"landing",    label:"Landing",    icon:"⌂"},
+  {id:"signup",     label:"Signup",     icon:"◉"},
+  {id:"onboarding", label:"Onboarding", icon:"✦"},
+  {id:"dashboard",  label:"Dashboard",  icon:"▦"},
+  {id:"feature",    label:"Feature Use",icon:"◈"},
+  {id:"pricing",    label:"Pricing",    icon:"$"},
+  {id:"checkout",   label:"Checkout",   icon:"⛁"},
+];
+const STEPS_SPECIAL = [
+  {id:"dropoff",    label:"Drop-off",   icon:"⚠", kind:"danger"},
+  {id:"confusion",  label:"Confusion",  icon:"?", kind:"warn"},
+];
+const STEPS = [...STEPS_MAIN, ...STEPS_SPECIAL];
+const MAX = 5;
+const flow = [];
+const $ = s => document.querySelector(s);
+const canvasInner = $("#canvasInner"), chipsEl = $("#chips"), chipsSpEl = $("#chipsSpecial");
+const runBtn = $("#run"), resetBtn = $("#reset"), term = $("#term"), report = $("#report");
+const onboard = $("#onboard"), resultOverlay = $("#resultOverlay");
+
+function tick(){
+  const el = document.getElementById("liveTime");
+  if(el) el.textContent = new Date().toTimeString().slice(0,8);
+}
+setInterval(tick, 1000); tick();
+
+function makeRow(s){
+  const b = document.createElement("button");
+  b.className = "step-row" + (s.kind ? " "+s.kind : "");
+  b.innerHTML = `<span class="ic">${s.icon}</span><span class="lbl">${s.label}</span>`;
+  b.disabled = flow.some(f => f.id === s.id) || flow.length >= MAX;
+  b.onclick = () => { flow.push(s); renderAll(); };
+  return b;
+}
+function renderChips(){
+  chipsEl.innerHTML = "";
+  STEPS_MAIN.forEach(s => chipsEl.appendChild(makeRow(s)));
+  chipsSpEl.innerHTML = "";
+  STEPS_SPECIAL.forEach(s => chipsSpEl.appendChild(makeRow(s)));
+}
+function renderCanvas(){
+  canvasInner.innerHTML = "";
+  if(!flow.length){
+    onboard.classList.remove("hidden");
+    return;
+  }
+  onboard.classList.add("hidden");
+  flow.forEach((s,i) => {
+    if(i>0){ const a=document.createElement("span"); a.className="arrow"; canvasInner.appendChild(a); }
+    const n=document.createElement("span");
+    n.className="node"+(s.kind?" "+s.kind:"");
+    n.innerHTML = `<span class="nbadge">${i+1}</span><span class="nic">${s.icon}</span><span>${s.label}</span>`;
+    n.title="Click to remove";
+    n.onclick = () => { flow.splice(i,1); renderAll(); };
+    canvasInner.appendChild(n);
+  });
+}
+function buildSpark(lineId, areaId, currentPct, seed){
+  const points = [];
+  for(let i=0;i<14;i++){
+    const t = i/13;
+    const noise = Math.sin(i*1.7 + seed)*9 + Math.cos(i*0.9 + seed*2)*5;
+    const v = Math.max(8, Math.min(92, currentPct - 12 + noise + t*18));
+    const x = (i/13)*100;
+    const y = 32 - (v/100)*30 - 1;
+    points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+  }
+  const ln = document.getElementById(lineId);
+  if(ln) ln.setAttribute("points", points.join(" "));
+  const area = document.getElementById(areaId);
+  if(area) area.setAttribute("points", points.join(" ") + ` 100,32 0,32`);
+}
+function updateScores(){
+  const ids = flow.map(f=>f.id);
+  const len = flow.length;
+  const hasPay = ids.includes("checkout") || ids.includes("pricing");
+  const hasBad = ids.includes("dropoff") || ids.includes("confusion");
+  const conv = Math.max(0, Math.min(100, (hasPay ? 60 : 25) + len*5 - (hasBad?25:0)));
+  const risk = Math.max(0, Math.min(100, (hasBad?60:15) + (len>=4 && !hasPay ? 25 : 0)));
+  const clar = Math.max(0, Math.min(100, 80 - len*8 - (hasBad?15:0) + (hasPay?10:0)));
+  $("#convVal").textContent = Math.round(conv);
+  $("#riskVal").textContent = Math.round(risk);
+  $("#clarVal").textContent = Math.round(clar);
+  buildSpark("convSpark","convArea",conv,1);
+  buildSpark("riskSpark","riskArea",risk,2);
+  buildSpark("clarSpark","clarArea",clar,3);
+  const d1=conv-40, d2=risk-20;
+  $("#convDelta").textContent=(d1>=0?"+":"")+d1+"%";
+  $("#convDelta").className=d1>=0?"delta-up":"delta-down";
+  $("#riskDelta").textContent=(d2>=0?"+":"")+d2+"%";
+  $("#riskDelta").className=d2<=0?"delta-up":"delta-down";
+  $("#clarDelta").textContent= clar>60 ? "high" : clar>30 ? "med" : "low";
+  $("#clarDelta").className= clar>60 ? "delta-up" : "delta-down";
+}
+function renderAll(){
+  renderChips(); renderCanvas();
+  runBtn.disabled = flow.length < 2;
+  resultOverlay.classList.remove("show");
+  $("#stepCount").textContent = flow.length;
+  $("#footNodes").textContent = flow.length;
+  $("#footFlow").textContent = flow.length ? "draft" : "empty";
+  if(!flow.length){ report.classList.remove("show"); }
+  updateScores();
+}
+function diagnose(){
+  const ids = flow.map(f=>f.id);
+  const lastId = ids[ids.length-1];
+  if(lastId==="dropoff" && ids.includes("onboarding")){
+    return {issue:"Users drop off after onboarding", impact:"High", level:"high",
+      impactText:"High drop-off risk — most costly stage to lose users.",
+      reason:"Value is not immediately clear after setup is complete.",
+      fixes:["Show value before requiring signup","Simplify onboarding to a single critical action","Guide users to their first success moment immediately"]};
+  }
+  if(ids.includes("confusion")){
+    return {issue:"Confusion node detected mid-flow", impact:"Medium", level:"med",
+      impactText:"Medium impact — momentum stalls but recoverable with focus.",
+      reason:"Decision paralysis or unclear UX is breaking momentum.",
+      fixes:["Reduce visible choices at the confusion point","Add a single primary action with clear copy","Defer secondary options until after first success"]};
+  }
+  if(flow.length>=4 && !ids.includes("checkout") && !ids.includes("pricing")){
+    return {issue:"Long funnel with no conversion path", impact:"Critical", level:"crit",
+      impactText:"Critical — effort is spent with no defined revenue payoff.",
+      reason:"The revenue path is undefined — effort with no payoff.",
+      fixes:["Insert a pricing or checkout step before the funnel ends","Tie at least one early step to a value moment","Cut steps that don't move users toward conversion"]};
+  }
+  const ckIdx = ids.indexOf("checkout");
+  if(ckIdx >= 4){
+    return {issue:"4+ steps before checkout", impact:"High", level:"high",
+      impactText:"High — momentum drops exponentially with every pre-purchase step.",
+      reason:"Too many steps stand between intent and purchase.",
+      fixes:["Collapse onboarding and signup into one screen","Move checkout earlier in the journey","Remove non-essential steps before payment"]};
+  }
+  return {issue:"Short / default flow — untested friction", impact:"Moderate", level:"med",
+    impactText:"Moderate — friction at each step is a guess until measured.",
+    reason:"Each transition is a guess until measured against real users.",
+    fixes:["Instrument each transition with an event","Run a 5-user test on the current flow","Define one success metric per step"]};
+}
+async function analyze(){
+  runBtn.disabled = true; resetBtn.disabled = true;
+  resultOverlay.classList.remove("show");
+  report.classList.add("show");
+  term.innerHTML="";
+  const path = flow.map(f=>f.label).join(" → ");
+  const lines = [
+    {lvl:"scan", msg:`scanning flow: <b>${path}</b>`},
+    {lvl:"scan", msg:"detecting friction points..."},
+    {lvl:"scan", msg:"mapping drop-off probability..."},
+    {lvl:"scan", msg:"cross-referencing UX patterns..."},
+    {lvl:"ok",   msg:"diagnosis complete."},
+  ];
+  for(let i=0;i<lines.length;i++){
+    await sleep(420);
+    const div=document.createElement("div");
+    div.className="ln";
+    div.innerHTML = `<span class="lvl">${lines[i].lvl}</span><span class="msg">${lines[i].msg}</span>`;
+    term.appendChild(div);
+    term.scrollTop = term.scrollHeight;
+    const node = canvasInner.querySelectorAll(".node")[i];
+    if(node){ node.classList.add("pulse"); setTimeout(()=>node.classList.remove("pulse"),900); }
+  }
+  await sleep(300);
+  const d = diagnose();
+  $("#primary").textContent = d.issue;
+  $("#reason").textContent = d.reason;
+  $("#impactText").textContent = d.impactText;
+  const pill = $("#impactPill"); pill.textContent = d.impact;
+  pill.className = "pill " + d.level;
+  const ul = $("#fixes"); ul.innerHTML="";
+  d.fixes.forEach((f,i) => {
+    const li=document.createElement("li");
+    li.innerHTML=`<span class="num">${String(i+1).padStart(2,"0")}</span><span>${f}</span>`;
+    ul.appendChild(li);
+  });
+  $("#reportTime").textContent = new Date().toTimeString().slice(0,8);
+  resultOverlay.classList.add("show");
+  resetBtn.disabled = false;
+}
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+resetBtn.onclick = () => { flow.length=0; renderAll(); };
+runBtn.onclick = analyze;
+$("#firstStep").onclick = () => { flow.push(STEPS_MAIN[0]); renderAll(); };
+$("#addStep").onclick = () => {
+  const next = STEPS_MAIN.find(s => !flow.some(f => f.id === s.id));
+  if(next && flow.length < MAX){ flow.push(next); renderAll(); }
+};
+const auditFn = () => alert("Audit request queued for flow:\n\n" + (flow.map(f=>f.label).join(" → ") || "(empty)"));
+$("#auditBottom").onclick = auditFn;
+$("#closeResult").onclick = () => resultOverlay.classList.remove("show");
+resultOverlay.addEventListener("click", e => { if(e.target === resultOverlay) resultOverlay.classList.remove("show"); });
+document.addEventListener("keydown", e => {
+  if(e.key==="Escape") resultOverlay.classList.remove("show");
+  if(e.key==="Enter" && !runBtn.disabled && e.target.tagName !== "INPUT") analyze();
+  if(e.key==="Backspace" && e.target.tagName !== "INPUT"){ flow.length=0; renderAll(); }
+});
+renderAll();
+</script>
+</body>
+</html>
