@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(wc -l \"c:/Users/team/OneDrive/Desktop/Anurag/flow-builder/\"*.html)"
+      "Bash(wc -l \"c:/Users/team/OneDrive/Desktop/Anurag/flow-builder/\"*.html)",
+      "Bash(ls \"c:\\\\Users\\\\team\\\\OneDrive\\\\Desktop\\\\Anurag\\\\flow-builder\"/*.png)",
+      "Bash(ls \"c:\\\\Users\\\\team\\\\OneDrive\\\\Desktop\\\\Anurag\\\\flow-builder\"/*.PNG)"
     ]
   }
 }
