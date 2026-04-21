@@ -293,6 +293,197 @@
       color: var(--accent);
     }
 
+    /* ═══════ CIRCULAR LOADER (ball-in-tube analyzer) ═══════ */
+    .loader-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 0 4px;
+      font-size: 6px;
+    }
+
+    .loader-main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      width: 16em;
+      height: 16em;
+    }
+
+    .loader-up {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .loaders,
+    .loadersB {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: absolute;
+      inset: 0;
+    }
+
+    .loader {
+      position: absolute;
+      width: 1.15em;
+      height: 13em;
+      border-radius: 50px;
+      background: #1a1c1e;
+    }
+
+    .loader::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1.15em;
+      height: 5em;
+      background: #1a1c1e;
+      border-radius: 50px;
+      border: 1px solid #222528;
+      box-shadow:
+        inset 3px 3px 10px rgba(0, 0, 0, 0.8),
+        inset -2px -2px 8px rgba(255, 255, 255, 0.04);
+      -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent 100%);
+      mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent 100%);
+    }
+
+    .loader::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 1.15em;
+      height: 4.5em;
+      background: #1a1c1e;
+      border-radius: 50px;
+      border: 1px solid #222528;
+      box-shadow:
+        inset 3px 3px 10px rgba(0, 0, 0, 0.8),
+        inset -2px -2px 8px rgba(255, 255, 255, 0.04);
+      -webkit-mask-image: linear-gradient(to top, black calc(100% - 48px), transparent 100%);
+      mask-image: linear-gradient(to top, black calc(100% - 48px), transparent 100%);
+    }
+
+    .loaderA {
+      position: absolute;
+      width: 1.15em;
+      height: 13em;
+      border-radius: 50px;
+      background: transparent;
+    }
+
+    .loader-ball {
+      width: 1.15em;
+      height: 1.15em;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #6eefb7, #4dd0e1);
+      box-shadow:
+        inset 0 -4px 6px rgba(0, 0, 0, 0.25),
+        inset 0 -7px 10px rgba(0, 0, 0, 0.15),
+        inset 0 -14px 10px rgba(0, 0, 0, 0.1),
+        0 2px 3px rgba(0, 0, 0, 0.4),
+        0 4px 8px rgba(77, 208, 225, 0.2),
+        0 0 12px rgba(130, 255, 201, 0.35);
+      animation: loader-move 1.5s ease-in-out infinite;
+    }
+
+    .loader:nth-child(2),
+    .loaderA:nth-child(2) {
+      transform: rotate(20deg);
+    }
+
+    .loader:nth-child(3),
+    .loaderA:nth-child(3) {
+      transform: rotate(40deg);
+    }
+
+    .loader:nth-child(4),
+    .loaderA:nth-child(4) {
+      transform: rotate(60deg);
+    }
+
+    .loader:nth-child(5),
+    .loaderA:nth-child(5) {
+      transform: rotate(80deg);
+    }
+
+    .loader:nth-child(6),
+    .loaderA:nth-child(6) {
+      transform: rotate(100deg);
+    }
+
+    .loader:nth-child(7),
+    .loaderA:nth-child(7) {
+      transform: rotate(120deg);
+    }
+
+    .loader:nth-child(8),
+    .loaderA:nth-child(8) {
+      transform: rotate(140deg);
+    }
+
+    .loader:nth-child(9),
+    .loaderA:nth-child(9) {
+      transform: rotate(160deg);
+    }
+
+    .loaderA:nth-child(1) .loader-ball {
+      animation-delay: 0s;
+    }
+
+    .loaderA:nth-child(2) .loader-ball {
+      animation-delay: 0.08s;
+    }
+
+    .loaderA:nth-child(3) .loader-ball {
+      animation-delay: 0.16s;
+    }
+
+    .loaderA:nth-child(4) .loader-ball {
+      animation-delay: 0.24s;
+    }
+
+    .loaderA:nth-child(5) .loader-ball {
+      animation-delay: 0.32s;
+    }
+
+    .loaderA:nth-child(6) .loader-ball {
+      animation-delay: 0.4s;
+    }
+
+    .loaderA:nth-child(7) .loader-ball {
+      animation-delay: 0.48s;
+    }
+
+    .loaderA:nth-child(8) .loader-ball {
+      animation-delay: 0.56s;
+    }
+
+    .loaderA:nth-child(9) .loader-ball {
+      animation-delay: 0.64s;
+    }
+
+    @keyframes loader-move {
+      0% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(12em);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+
     /* blocker card */
     .diag-blocker {
       padding: 8px 10px;
@@ -1103,159 +1294,219 @@
       background: #4a4d50;
     }
 
-    /* ── Range Handle (shared by all 3 sliders) ── */
+    /* ══════════════════════════════════════════════════
+       RANGE HANDLE — Hardware Dragger
+       72×40, mint light pipe, voluminous drop shadows
+       ═════════════════════════════════════════════════ */
     .range-handle {
       position: absolute;
       top: 50%;
       transform: translate(-50%, -50%);
-      width: 48px;
-      height: 34px;
-      border-radius: 9px;
-      background:
-        linear-gradient(180deg,
-          #484c50 0%,
-          #3a3e42 3%,
-          #2e3236 10%,
-          #272b2f 25%,
-          #222629 45%,
-          #1e2225 55%,
-          #222629 75%,
-          #292d31 90%,
-          #2e3236 97%,
-          #363a3e 100%);
-      border: none;
-      box-shadow:
-        /* outer raised border highlight */
-        0 0 0 1px #505458,
-        0 0 0 2px #1a1c1e,
-        0 5px 14px rgba(0, 0, 0, 0.8),
-        0 2px 5px rgba(0, 0, 0, 0.5),
-        0 10px 24px rgba(0, 0, 0, 0.4),
-        /* top edge highlight */
-        inset 0 1px 0 rgba(255, 255, 255, 0.12),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.3);
+      width: 58px;
+      height: 32px;
+      z-index: 20;
       cursor: grab;
-      z-index: 3;
-      overflow: hidden;
     }
 
     .range-handle:active {
       cursor: grabbing;
     }
 
-    /* inner bezel — subtle rounded inset border */
-    .range-handle::before {
-      content: '';
+    /* Layer 0 — Mint pipe vertical bleed (glow extending above/below handle) */
+    .rh-pipe-bleed {
       position: absolute;
-      inset: 2px;
-      border-radius: 7px;
-      border: 1px solid rgba(255, 255, 255, 0.035);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+      top: -8px;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 6px;
+      background: #61ffcf;
+      filter: blur(6px);
+      opacity: 0.35;
       pointer-events: none;
-      z-index: 1;
+      z-index: 0;
     }
 
-    /* surface sheen on top half */
-    .range-handle::after {
-      content: '';
+    /* Layer 1 — Voluminous drop shadows below handle */
+    .rh-shadow-1,
+    .rh-shadow-2,
+    .rh-shadow-3 {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 45%;
-      border-radius: 9px 9px 0 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent);
+      border-radius: 9999px;
+      background: #000;
       pointer-events: none;
-      z-index: 1;
     }
 
-    /* stripe container */
-    .handle-stripes {
+    .rh-shadow-1 {
+      left: 4px;
+      right: 4px;
+      bottom: -18px;
+      height: 26px;
+      opacity: 0.7;
+      filter: blur(14px);
+    }
+
+    .rh-shadow-2 {
+      left: 8px;
+      right: 8px;
+      bottom: -34px;
+      height: 40px;
+      opacity: 0.45;
+      filter: blur(22px);
+    }
+
+    .rh-shadow-3 {
+      left: 18px;
+      right: 18px;
+      bottom: -52px;
+      height: 56px;
+      opacity: 0.3;
+      filter: blur(32px);
+    }
+
+    /* Layer 2 — Main hardware body */
+    .rh-body {
+      position: absolute;
+      inset: 0;
+      border-radius: 8px;
+      background: #1a1c1e;
+      box-shadow:
+        inset 0 0 0 1px #050505,
+        0 8px 20px rgba(0, 0, 0, 0.95),
+        0 2px 4px rgba(0, 0, 0, 1),
+        inset 0 0 9px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+
+    /* Layer 3 — Base fill gradient */
+    .rh-base {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, #484848 0%, #1E1E1E 100%);
+    }
+
+    /* Layer 4 — Lighting overlay (edges catch light) */
+    .rh-lighting {
+      position: absolute;
+      inset: 0;
+      opacity: 0.4;
+      pointer-events: none;
+      background: linear-gradient(to right,
+          #2c2c2c 0%,
+          #303030 6%,
+          rgba(57, 57, 57, 0) 13%,
+          rgba(88, 88, 88, 0) 89%,
+          #616161 96%,
+          #646464 100%);
+    }
+
+    /* Layer 5 — Vertical depth (top light, bottom shade) */
+    .rh-vshade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(to bottom,
+          rgba(255, 255, 255, 0.05),
+          transparent 50%,
+          rgba(0, 0, 0, 0.2));
+    }
+
+    /* Layer 6 — Mechanical core (grooves + light pipe) */
+    .rh-grooves {
+      position: absolute;
+      inset: 0;
       display: flex;
-      flex-direction: row;
-      align-items: stretch;
+      align-items: center;
       justify-content: center;
-      gap: 0;
-      height: 100%;
-      width: 100%;
-      padding: 5px 6px;
-      position: relative;
+      padding: 0 6px;
       z-index: 2;
     }
 
-    /* ── LEFT stripes: #4d4d4d fill, inset shadow black 60% Y:1.6 blur:1.4 ── */
-    .stripe-left {
-      width: 2px;
+    .rh-groove-group {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      height: 86%;
+      pointer-events: none;
+    }
+
+    .rh-groove {
+      width: 1.8px;
       height: 100%;
-      background: #4d4d4d;
+      background: #050505;
       box-shadow:
-        inset 0 1.6px 1.4px rgba(0, 0, 0, 0.6),
-        inset 0 -1px 1px rgba(0, 0, 0, 0.2);
-      border-radius: 1px;
-      flex-shrink: 0;
+        inset 0 1px 1.5px rgba(0, 0, 0, 0.8),
+        0.5px 0 0 rgba(255, 255, 255, 0.03);
     }
 
-    /* ── RIGHT stripes: #4d4d4d fill, inset shadow black 40% ── */
-    .stripe-right {
-      width: 2px;
-      height: 100%;
-      background: #4d4d4d;
-      box-shadow:
-        inset 0 0 1px rgba(0, 0, 0, 0.4),
-        inset 0 -1px 1px rgba(0, 0, 0, 0.15);
-      border-radius: 1px;
-      flex-shrink: 0;
-    }
-
-    /* spacer between stripes */
-    .stripe-gap {
-      width: 2px;
-      flex-shrink: 0;
-    }
-
-    /* wider gap flanking center */
-    .stripe-gap-wide {
-      width: 3px;
-      flex-shrink: 0;
-    }
-
-    /* ── CENTER glow stripe: #82FFC9 ── */
-    .stripe-center {
-      width: 3px;
-      height: 100%;
-      background: linear-gradient(180deg, #6EEFB7, #82FFC9 20%, #82FFC9 80%, #6EEFB7);
-      border-radius: 1.5px;
+    /* Mint Aqua Light Pipe */
+    .rh-pipe {
       position: relative;
-      flex-shrink: 0;
+      width: 5px;
+      height: 86%;
+      margin: 0 1px;
+      pointer-events: none;
+    }
+
+    .rh-pipe-glow {
+      position: absolute;
+      inset: -2px;
+      background: #61ffcf;
+      filter: blur(8px);
+      opacity: 0.25;
+    }
+
+    .rh-pipe-core {
+      position: absolute;
+      inset: 0;
+      background: #61ffcf;
       box-shadow:
-        0 0 4px rgba(130, 255, 201, 0.8),
-        0 0 10px rgba(130, 255, 201, 0.5),
-        0 0 20px rgba(130, 255, 201, 0.3),
-        0 0 40px rgba(130, 255, 201, 0.12);
+        0 0 10px rgba(97, 255, 207, 0.8),
+        inset 0 0 1px rgba(255, 255, 255, 0.9);
     }
 
-    /* gradient border cap top */
-    .stripe-center::before {
-      content: '';
+    .rh-pipe-line {
       position: absolute;
-      top: -2px;
-      left: -2px;
-      right: -2px;
-      height: 3px;
-      background: linear-gradient(90deg, #4E9978, #5EC497, #5AD5A0, #6EEFB7, #5AD5A0, #5EC497, #4E9978);
-      border-radius: 3px 3px 0 0;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 1px;
+      background: rgba(255, 255, 255, 0.5);
+      filter: blur(0.4px);
     }
 
-    /* gradient border cap bottom */
-    .stripe-center::after {
-      content: '';
+    /* Layer 7 — Bevel details / rim highlights */
+    .rh-bevel-dark {
       position: absolute;
-      bottom: -2px;
-      left: -2px;
-      right: -2px;
-      height: 3px;
-      background: linear-gradient(90deg, #4E9978, #5EC497, #5AD5A0, #6EEFB7, #5AD5A0, #5EC497, #4E9978);
-      border-radius: 0 0 3px 3px;
+      inset: 1px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 0, 0, 0.5);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .rh-bevel-light {
+      position: absolute;
+      inset: 1px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .rh-bottom-rim {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 0 0 8px 8px;
+      pointer-events: none;
+      z-index: 3;
     }
 
     /* clarity-labels removed — now uses .range-labels */
@@ -1280,14 +1531,14 @@
 
     .range-track {
       width: 100%;
-      height: 10px;
-      border-radius: 5px;
-      background: linear-gradient(180deg, #0a0b0c, #111214);
+      height: 12px;
+      border-radius: 9999px;
+      background: linear-gradient(to bottom, #050607, #1a1c1e);
       box-shadow:
-        inset 0 3px 6px rgba(0, 0, 0, 0.9),
-        inset 0 -1px 0 rgba(255, 255, 255, 0.03),
+        inset 0 4px 10px rgba(0, 0, 0, 0.95),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.02),
         0 1px 0 rgba(255, 255, 255, 0.04),
-        0 0 0 1px rgba(0, 0, 0, 0.5);
+        0 0 0 1.5px rgba(0, 0, 0, 0.6);
       position: relative;
       cursor: pointer;
     }
@@ -1321,67 +1572,66 @@
     .audit-card {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
+      gap: 16px;
     }
 
     .audit-inner {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 14px;
       width: 100%;
-      justify-content: center;
+      justify-content: space-between;
     }
 
     /* ── Metallic Plate Button ── */
     .run-btn-plate {
       position: relative;
-      width: 160px;
-      height: 88px;
+      width: 150px;
+      height: 72px;
       flex-shrink: 0;
-      padding: 16px 18px;
+      padding: 12px 16px;
       border-radius: 10px;
-      background: linear-gradient(175deg, #e8e8e6 0%, #d4d4d0 30%, #c8c8c4 60%, #bebeb8 100%);
-      border: 1px solid #999;
+      background: linear-gradient(180deg, #232629 0%, #181a1c 50%, #131517 100%);
+      border: 1px solid rgba(0, 0, 0, 0.6);
       cursor: pointer;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.9),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.15),
-        0 4px 12px rgba(0, 0, 0, 0.6),
-        0 1px 3px rgba(0, 0, 0, 0.4);
-      transition: box-shadow 0.2s, transform 0.2s;
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+        0 4px 12px rgba(0, 0, 0, 0.7),
+        0 1px 3px rgba(0, 0, 0, 0.5);
+      transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
       overflow: hidden;
       text-align: left;
     }
 
     .run-btn-plate:hover {
       transform: translateY(-1px);
+      border-color: rgba(97, 255, 207, 0.3);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.9),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.15),
-        0 6px 18px rgba(0, 0, 0, 0.7),
-        0 2px 4px rgba(0, 0, 0, 0.5);
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.4),
+        0 6px 18px rgba(0, 0, 0, 0.75),
+        0 0 14px rgba(97, 255, 207, 0.12);
     }
 
     .run-btn-plate:active {
       transform: translateY(1px);
       box-shadow:
-        inset 0 2px 6px rgba(0, 0, 0, 0.2),
-        0 1px 3px rgba(0, 0, 0, 0.3);
+        inset 0 2px 6px rgba(0, 0, 0, 0.6),
+        0 1px 3px rgba(0, 0, 0, 0.5);
     }
 
-    /* corner screws */
+    /* corner screws — dark matte */
     .plate-screw {
       position: absolute;
-      width: 10px;
-      height: 10px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: radial-gradient(circle at 40% 35%, #d8d8d4, #a0a09c 60%, #888884);
+      background: radial-gradient(circle at 40% 35%, #3a3d40, #1a1c1e 60%, #0a0b0c);
       box-shadow:
-        inset 0 1px 2px rgba(255, 255, 255, 0.6),
-        inset 0 -1px 1px rgba(0, 0, 0, 0.3),
-        0 1px 3px rgba(0, 0, 0, 0.4);
+        inset 0 0.5px 1px rgba(255, 255, 255, 0.08),
+        inset 0 -0.5px 0.5px rgba(0, 0, 0, 0.5),
+        0 0.5px 1px rgba(0, 0, 0, 0.6);
     }
 
     .plate-screw::after {
@@ -1390,79 +1640,76 @@
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%) rotate(35deg);
-      width: 6px;
-      height: 1px;
-      background: rgba(0, 0, 0, 0.35);
-      box-shadow: 0 0 1px rgba(0, 0, 0, 0.2);
+      width: 4px;
+      height: 0.5px;
+      background: rgba(0, 0, 0, 0.6);
     }
 
     .plate-screw.tl {
-      top: 6px;
-      left: 6px;
+      top: 4px;
+      left: 4px;
     }
 
     .plate-screw.tr {
-      top: 6px;
-      right: 6px;
+      top: 4px;
+      right: 4px;
     }
 
     .plate-screw.bl {
-      bottom: 6px;
-      left: 6px;
+      bottom: 4px;
+      left: 4px;
     }
 
     .plate-screw.br {
-      bottom: 6px;
-      right: 6px;
+      bottom: 4px;
+      right: 4px;
     }
 
-    /* text on plate */
+    /* text on plate — dark theme */
     .plate-title {
       font-family: 'Inter', sans-serif;
-      font-size: 16px;
-      font-weight: 800;
-      color: #1a1a1a;
-      letter-spacing: 0.5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e8eaec;
+      letter-spacing: 1.5px;
       text-transform: uppercase;
-      line-height: 1.25;
-      margin-bottom: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.2;
+      margin-bottom: 3px;
+      padding-left: 4px;
     }
 
     .plate-subtitle {
-      font-size: 9px;
+      font-size: 8px;
       font-weight: 400;
-      color: #555;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: #6a6f74;
+      letter-spacing: 0.5px;
+      padding-left: 4px;
+      line-height: 1.3;
     }
 
-    /* dot grid speaker pattern */
+    /* dot grid speaker pattern — subtle on dark */
     .plate-dots {
       position: absolute;
-      bottom: 8px;
+      bottom: 6px;
       right: 10px;
       display: grid;
-      grid-template-columns: repeat(8, 4px);
-      grid-template-rows: repeat(3, 4px);
+      grid-template-columns: repeat(8, 3px);
+      grid-template-rows: repeat(2, 3px);
       gap: 2px;
     }
 
     .plate-dots .pd {
-      width: 3px;
-      height: 3px;
+      width: 2px;
+      height: 2px;
       border-radius: 50%;
-      background: rgba(0, 0, 0, 0.2);
-      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.15);
+      background: rgba(97, 255, 207, 0.2);
+      box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.5);
     }
 
     /* running state */
     .run-btn-plate.running {
       pointer-events: none;
+      border-color: rgba(192, 57, 43, 0.5);
     }
 
     .run-btn-plate.running .plate-title {
@@ -1473,10 +1720,11 @@
       position: absolute;
       bottom: 0;
       left: 0;
-      height: 3px;
-      background: var(--red);
+      height: 2px;
+      background: linear-gradient(90deg, rgba(192, 57, 43, 0.4), #c0392b);
       width: 0;
       border-radius: 0 0 10px 10px;
+      box-shadow: 0 0 8px rgba(192, 57, 43, 0.6);
     }
 
     .run-btn-plate.running .plate-progress {
@@ -1493,54 +1741,124 @@
       }
     }
 
-    /* ── Signal Knob ── */
+    /* ── Signal Meter (prominent progress gauge) ── */
     .signal-wrap {
       position: relative;
-      width: 80px;
-      height: 100px;
+      width: 96px;
+      height: 96px;
       flex-shrink: 0;
-    }
-
-    .signal-knob {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 45% 25%, rgba(255, 255, 255, 0.05), transparent 50%),
-        radial-gradient(circle at 50% 50%, #2c2f33, #0a0b0c 75%);
-      box-shadow:
-        inset 0 2px 3px rgba(255, 255, 255, 0.07),
-        inset 0 -5px 14px rgba(0, 0, 0, 0.9),
-        0 8px 20px rgba(0, 0, 0, 0.7),
-        0 3px 6px rgba(0, 0, 0, 0.5),
-        0 0 0 1.5px rgba(0, 0, 0, 0.8);
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.6s cubic-bezier(.4, 0, .2, 1);
-      transform-origin: center center;
     }
 
-    .signal-knob-inner {
-      width: 34px;
-      height: 34px;
+    /* Outer recessed bezel ring */
+    .signal-bezel {
+      position: absolute;
+      inset: 0;
       border-radius: 50%;
-      background: radial-gradient(circle at 50% 30%, #1a1c1e, #020303 80%);
+      background: radial-gradient(circle at 50% 30%, #1a1c1e, #0a0b0c 75%);
       box-shadow:
-        inset 0 3px 6px rgba(0, 0, 0, 0.95),
+        inset 0 3px 8px rgba(0, 0, 0, 0.9),
         inset 0 -1px 0 rgba(255, 255, 255, 0.03),
-        0 1px 0 rgba(255, 255, 255, 0.05);
-      position: relative;
+        0 2px 6px rgba(0, 0, 0, 0.5),
+        0 0 0 1px rgba(0, 0, 0, 0.6);
     }
 
-    .signal-knob-inner .knob-dot {
-      top: 4px;
-      width: 3px;
-      height: 3px;
+    /* SVG progress ring — large & prominent */
+    .signal-ring {
+      position: absolute;
+      inset: 6px;
+      width: calc(100% - 12px);
+      height: calc(100% - 12px);
+      transform: rotate(-90deg);
+      z-index: 2;
+    }
+
+    .signal-ring-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.04);
+      stroke-width: 5;
+    }
+
+    .signal-ring-fill {
+      fill: none;
+      stroke: url(#signalGrad);
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-dasharray: 251.3;
+      stroke-dashoffset: 251.3;
+      transition: stroke-dashoffset 0.6s cubic-bezier(.4, 0, .2, 1);
+      filter: drop-shadow(0 0 5px rgba(97, 255, 207, 0.8)) drop-shadow(0 0 10px rgba(97, 255, 207, 0.4));
+    }
+
+    /* Step-indicator dots around the ring (6 = one per step) */
+    .signal-steps {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .signal-step-dot {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.6);
+      left: 50%;
+      top: 50%;
+      margin-left: -2px;
+      margin-top: -2px;
+      transition: all 0.4s;
+    }
+
+    .signal-step-dot.on {
+      background: #61ffcf;
+      box-shadow:
+        0 0 6px rgba(97, 255, 207, 0.9),
+        0 0 2px #61ffcf;
+    }
+
+    /* Center display — the readout "screen" */
+    .signal-center {
+      position: relative;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 30%, #1a1c1e, #050607 80%);
+      box-shadow:
+        inset 0 3px 8px rgba(0, 0, 0, 0.95),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+        0 0 0 1px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+    }
+
+    .signal-pct {
+      font-size: 14px;
+      font-weight: 700;
+      color: #61ffcf;
+      letter-spacing: 0.5px;
+      line-height: 1;
+      text-shadow:
+        0 0 6px rgba(97, 255, 207, 0.6),
+        0 0 12px rgba(97, 255, 207, 0.3);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .signal-steps-text {
+      font-size: 7px;
+      font-weight: 600;
+      color: #555;
+      letter-spacing: 1px;
+      margin-top: 2px;
+      text-transform: uppercase;
     }
 
     .sig-label {
@@ -1550,10 +1868,11 @@
       text-transform: uppercase;
       letter-spacing: 1px;
       color: #4a4e54;
+      pointer-events: none;
     }
 
     .sig-label.sig-top {
-      top: -4px;
+      top: -12px;
       left: 50%;
       transform: translateX(-50%);
       color: var(--muted);
@@ -1561,21 +1880,27 @@
     }
 
     .sig-label.sig-left {
-      bottom: -2px;
-      left: -4px;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-100%);
+      margin-left: -6px;
     }
 
     .sig-label.sig-right {
-      bottom: -2px;
-      right: -10px;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(0%);
+      margin-left: 6px;
     }
 
+    /* LED tucked between labels */
     .signal-led {
       position: absolute;
-      bottom: 6px;
-      left: 8px;
-      width: 6px;
-      height: 6px;
+      bottom: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: #1a1a0a;
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
@@ -1583,8 +1908,8 @@
     }
 
     .signal-led.on {
-      background: #e6a422;
-      box-shadow: 0 0 8px rgba(230, 164, 34, 0.6), 0 0 2px #e6a422;
+      background: #61ffcf;
+      box-shadow: 0 0 8px rgba(97, 255, 207, 0.7), 0 0 2px #61ffcf;
     }
 
     /* ═══════ STEP HIGHLIGHTS ═══════ */
@@ -1784,20 +2109,34 @@
             <div class="range-track" id="clarityTrack">
               <div class="range-track-fill" id="clarityFill" style="width:50%"></div>
               <div class="range-handle" id="clarityHandle" style="left:50%">
-                <div class="handle-stripes">
-                  <div class="stripe-left"></div>
-                  <div class="stripe-gap"></div>
-                  <div class="stripe-left"></div>
-                  <div class="stripe-gap"></div>
-                  <div class="stripe-left"></div>
-                  <div class="stripe-gap-wide"></div>
-                  <div class="stripe-center"></div>
-                  <div class="stripe-gap-wide"></div>
-                  <div class="stripe-right"></div>
-                  <div class="stripe-gap"></div>
-                  <div class="stripe-right"></div>
-                  <div class="stripe-gap"></div>
-                  <div class="stripe-right"></div>
+                <div class="rh-pipe-bleed"></div>
+                <div class="rh-shadow-3"></div>
+                <div class="rh-shadow-2"></div>
+                <div class="rh-shadow-1"></div>
+                <div class="rh-body">
+                  <div class="rh-base"></div>
+                  <div class="rh-lighting"></div>
+                  <div class="rh-vshade"></div>
+                  <div class="rh-grooves">
+                    <div class="rh-groove-group">
+                      <div class="rh-groove"></div>
+                      <div class="rh-groove"></div>
+                      <div class="rh-groove"></div>
+                    </div>
+                    <div class="rh-pipe">
+                      <div class="rh-pipe-glow"></div>
+                      <div class="rh-pipe-core"></div>
+                      <div class="rh-pipe-line"></div>
+                    </div>
+                    <div class="rh-groove-group">
+                      <div class="rh-groove"></div>
+                      <div class="rh-groove"></div>
+                      <div class="rh-groove"></div>
+                    </div>
+                  </div>
+                  <div class="rh-bevel-dark"></div>
+                  <div class="rh-bevel-light"></div>
+                  <div class="rh-bottom-rim"></div>
                 </div>
               </div>
             </div>
@@ -1840,16 +2179,34 @@
           <div class="range-track" id="trafficTrack">
             <div class="range-track-fill" id="trafficFill" style="width:40%"></div>
             <div class="range-handle" id="trafficHandle" style="left:40%">
-              <div class="handle-stripes">
-                <div class="stripe-left"></div>
-                <div class="stripe-gap"></div>
-                <div class="stripe-left"></div>
-                <div class="stripe-gap"></div>
-                <div class="stripe-center"></div>
-                <div class="stripe-gap"></div>
-                <div class="stripe-right"></div>
-                <div class="stripe-gap"></div>
-                <div class="stripe-right"></div>
+              <div class="rh-pipe-bleed"></div>
+              <div class="rh-shadow-3"></div>
+              <div class="rh-shadow-2"></div>
+              <div class="rh-shadow-1"></div>
+              <div class="rh-body">
+                <div class="rh-base"></div>
+                <div class="rh-lighting"></div>
+                <div class="rh-vshade"></div>
+                <div class="rh-grooves">
+                  <div class="rh-groove-group">
+                    <div class="rh-groove"></div>
+                    <div class="rh-groove"></div>
+                    <div class="rh-groove"></div>
+                  </div>
+                  <div class="rh-pipe">
+                    <div class="rh-pipe-glow"></div>
+                    <div class="rh-pipe-core"></div>
+                    <div class="rh-pipe-line"></div>
+                  </div>
+                  <div class="rh-groove-group">
+                    <div class="rh-groove"></div>
+                    <div class="rh-groove"></div>
+                    <div class="rh-groove"></div>
+                  </div>
+                </div>
+                <div class="rh-bevel-dark"></div>
+                <div class="rh-bevel-light"></div>
+                <div class="rh-bottom-rim"></div>
               </div>
             </div>
           </div>
@@ -1883,16 +2240,34 @@
           <div class="range-track" id="frictionTrack">
             <div class="range-track-fill" id="frictionFill" style="width:55%"></div>
             <div class="range-handle" id="frictionHandle" style="left:55%">
-              <div class="handle-stripes">
-                <div class="stripe-left"></div>
-                <div class="stripe-gap"></div>
-                <div class="stripe-left"></div>
-                <div class="stripe-gap"></div>
-                <div class="stripe-center"></div>
-                <div class="stripe-gap"></div>
-                <div class="stripe-right"></div>
-                <div class="stripe-gap"></div>
-                <div class="stripe-right"></div>
+              <div class="rh-pipe-bleed"></div>
+              <div class="rh-shadow-3"></div>
+              <div class="rh-shadow-2"></div>
+              <div class="rh-shadow-1"></div>
+              <div class="rh-body">
+                <div class="rh-base"></div>
+                <div class="rh-lighting"></div>
+                <div class="rh-vshade"></div>
+                <div class="rh-grooves">
+                  <div class="rh-groove-group">
+                    <div class="rh-groove"></div>
+                    <div class="rh-groove"></div>
+                    <div class="rh-groove"></div>
+                  </div>
+                  <div class="rh-pipe">
+                    <div class="rh-pipe-glow"></div>
+                    <div class="rh-pipe-core"></div>
+                    <div class="rh-pipe-line"></div>
+                  </div>
+                  <div class="rh-groove-group">
+                    <div class="rh-groove"></div>
+                    <div class="rh-groove"></div>
+                    <div class="rh-groove"></div>
+                  </div>
+                </div>
+                <div class="rh-bevel-dark"></div>
+                <div class="rh-bevel-light"></div>
+                <div class="rh-bottom-rim"></div>
               </div>
             </div>
           </div>
@@ -1929,10 +2304,25 @@
             <span class="sig-label sig-top">SIGNAL</span>
             <span class="sig-label sig-left">ACTIVE</span>
             <span class="sig-label sig-right">DETECTED</span>
-            <div class="signal-knob" id="signalKnob">
-              <div class="signal-knob-inner">
-                <div class="knob-dot"></div>
-              </div>
+            <!-- Outer recessed bezel -->
+            <div class="signal-bezel"></div>
+            <!-- Progress ring SVG -->
+            <svg class="signal-ring" viewBox="0 0 90 90">
+              <defs>
+                <linearGradient id="signalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#61ffcf" />
+                  <stop offset="100%" stop-color="#4dd0e1" />
+                </linearGradient>
+              </defs>
+              <circle class="signal-ring-bg" cx="45" cy="45" r="40" />
+              <circle class="signal-ring-fill" id="signalRingFill" cx="45" cy="45" r="40" />
+            </svg>
+            <!-- Step indicator dots (6 dots = 1 per step) -->
+            <div class="signal-steps" id="signalSteps"></div>
+            <!-- Center readout -->
+            <div class="signal-center">
+              <span class="signal-pct" id="signalPct">0%</span>
+              <span class="signal-steps-text" id="signalStepsText">0 / 6</span>
             </div>
             <div class="signal-led" id="signalLed"></div>
           </div>
@@ -1954,7 +2344,8 @@
       trafficAvg: 45,
       frictionAvg: 57,
       currentStep: -1,
-      interacted: new Set()
+      interacted: new Set(),
+      auditComplete: false
     };
 
     // ═══════════════════════════════════════
@@ -1976,6 +2367,10 @@
       updateSignal();
       btns.style.display = 'none';
 
+      // clear any stale debounce timers from previous steps
+      if (typeof goalTimeout !== 'undefined') clearTimeout(goalTimeout);
+      if (typeof struggleTimeout !== 'undefined') clearTimeout(struggleTimeout);
+
       const msgs = {
         1: ['Select your Product Type', 'Click a label or drag the knob'],
         2: ['What is your Primary Goal?', 'Toggle your goals below'],
@@ -1991,7 +2386,10 @@
     }
 
     function completeStep(step, value) {
+      // guard: only complete the step that's currently active
+      if (state.currentStep !== step) return;
       state.interacted.add(step);
+      state.currentStep = step + 0.5; // mark "completing" to lock out re-trigger
       updateSignal();
       setScreen('\u2713 ' + value, '');
       setTimeout(() => advanceToStep(step + 1), 900);
@@ -2035,9 +2433,9 @@
 
       wrap.innerHTML = html;
 
-      // ── PHASE 1: Show 3 problem titles ──
-      setScreen('Analyzing...', '');
-      let delay = 300;
+      // ── PHASE 1: title transition + reveal problem titles ──
+      setScreen('Diagnosis Complete', '');
+      let delay = 200;
 
       top3.forEach((b, i) => {
         delay += 300;
@@ -2048,7 +2446,7 @@
       });
 
       // ── PHASE 2: Show "WHY" section ──
-      delay += 1000;
+      delay += 800;
 
       setTimeout(() => {
         setScreen('UX Insight Report', '');
@@ -2063,11 +2461,93 @@
         }, delay + 300 + i * 300);
       });
 
-      // Change button to "Run Again"
+      // Change button to "Run Again" and mark audit as complete
       setTimeout(() => {
         const titleEl = document.querySelector('.plate-title');
+        const subEl = document.querySelector('.plate-subtitle');
         if (titleEl) titleEl.textContent = 'RUN AGAIN';
+        if (subEl) subEl.textContent = 'Reset and start fresh';
+        state.auditComplete = true;
       }, delay + 300 + top3.length * 300 + 400);
+    }
+
+    // ═══════════════════════════════════════
+    // RESET — full state reset for Run Again
+    // ═══════════════════════════════════════
+    function resetConsole() {
+      // reset state
+      state.productType = null;
+      state.goals = [];
+      state.struggles = [];
+      state.clarityAvg = 55;
+      state.trafficAvg = 45;
+      state.frictionAvg = 57;
+      state.currentStep = -1;
+      state.interacted = new Set();
+      state.auditComplete = false;
+
+      // reset UI — product knob
+      productOptions.forEach(o => o.classList.remove('active'));
+      document.getElementById('productKnob').style.transform = 'rotate(0deg)';
+
+      // reset rockers
+      document.querySelectorAll('.toggle-item').forEach(item => {
+        item.classList.remove('active');
+        const r = item.querySelector('.rocker');
+        r.classList.remove('on');
+        r.classList.add('off');
+      });
+
+      // reset pills + dot leds
+      document.querySelectorAll('.pill-toggle').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('#dotRow .dot-led').forEach(d => d.classList.remove('active'));
+
+      // reset sliders to defaults
+      const clarityHandle = document.getElementById('clarityHandle');
+      const clarityFill = document.getElementById('clarityFill');
+      clarityHandle.style.left = '55%';
+      clarityFill.style.width = '55%';
+
+      const trafficHandle = document.getElementById('trafficHandle');
+      const trafficFill = document.getElementById('trafficFill');
+      trafficHandle.style.left = '45%';
+      trafficFill.style.width = '45%';
+
+      const frictionHandle = document.getElementById('frictionHandle');
+      const frictionFill = document.getElementById('frictionFill');
+      frictionHandle.style.left = '57%';
+      frictionFill.style.width = '57%';
+
+      // clear diagnosis content
+      const wrap = document.querySelector('.diagnosis-wrap');
+      if (wrap) wrap.innerHTML = '';
+
+      // restore landing screen
+      h1.textContent = 'Creative Intelligence Console';
+      sub.innerHTML = 'We craft immersive, interactive digital experiences<br>for leading brands.';
+      sub.style.display = '';
+      btns.style.display = '';
+
+      // clear step highlights
+      document.querySelectorAll('.card[data-step]').forEach(c => {
+        c.classList.remove('step-active', 'step-done');
+      });
+
+      // reset signal
+      updateSignal();
+
+      // reset live feedback
+      clearLiveFeedback();
+
+      // reset audit button label
+      const titleEl = document.querySelector('.plate-title');
+      const subEl = document.querySelector('.plate-subtitle');
+      if (titleEl) titleEl.textContent = 'RUN FULL AUDIT';
+      if (subEl) subEl.textContent = 'You are in experienced hand';
+
+      // clear debounce timers
+      clearTimeout(goalTimeout);
+      clearTimeout(struggleTimeout);
     }
 
     // ═══════════════════════════════════════
@@ -2082,11 +2562,51 @@
     // ═══════════════════════════════════════
     function updateSignal() {
       const filled = state.interacted.size;
-      const pct = filled / 6;
-      const angle = -135 + pct * 270;
-      document.getElementById('signalKnob').style.transform = 'translateX(-50%) rotate(' + angle + 'deg)';
+      const pct = Math.min(1, filled / 6);
+      const pctInt = Math.round(pct * 100);
+
+      // Progress ring — circumference of r=40 is 2*PI*40 = 251.327
+      const circumference = 251.327;
+      const offset = circumference * (1 - pct);
+      const ringEl = document.getElementById('signalRingFill');
+      if (ringEl) ringEl.style.strokeDashoffset = offset;
+
+      // Percentage readout
+      const pctEl = document.getElementById('signalPct');
+      if (pctEl) pctEl.textContent = pctInt + '%';
+
+      // Step count readout
+      const stepsText = document.getElementById('signalStepsText');
+      if (stepsText) stepsText.textContent = filled + ' / 6';
+
+      // Step dots
+      document.querySelectorAll('.signal-step-dot').forEach((dot, i) => {
+        const stepNum = i + 1;
+        dot.classList.toggle('on', state.interacted.has(stepNum));
+      });
+
+      // LED
       document.getElementById('signalLed').className = 'signal-led' + (filled > 0 ? ' on' : '');
     }
+
+    // Generate 6 step dots positioned around the signal ring
+    (function initSignalSteps() {
+      const container = document.getElementById('signalSteps');
+      if (!container) return;
+      const radius = 40;  // distance from center
+      const cx = 48, cy = 48; // wrap center (96x96)
+      for (let i = 0; i < 6; i++) {
+        // Start at top (-90°), 60° per step, but offset slightly for visual spacing
+        const angle = (-90 + (i + 0.5) * 60) * Math.PI / 180;
+        const x = cx + radius * Math.cos(angle);
+        const y = cy + radius * Math.sin(angle);
+        const dot = document.createElement('div');
+        dot.className = 'signal-step-dot';
+        dot.style.left = x + 'px';
+        dot.style.top = y + 'px';
+        container.appendChild(dot);
+      }
+    })();
 
     function highlightStep(step) {
       document.querySelectorAll('.card[data-step]').forEach(c => {
@@ -2119,8 +2639,14 @@
     (function () {
       const knob = document.getElementById('productKnob');
       let drag = false;
-      knob.addEventListener('mousedown', e => { drag = true; e.preventDefault(); });
-      document.addEventListener('mouseup', () => { drag = false; });
+      let lastBest = null;
+      knob.addEventListener('mousedown', e => { drag = true; lastBest = null; e.preventDefault(); });
+      document.addEventListener('mouseup', () => {
+        if (!drag) return;
+        drag = false;
+        // commit selection only on release — prevents mid-drag completeStep spam
+        if (lastBest && state.currentStep === 1) completeStep(1, lastBest);
+      });
       document.addEventListener('mousemove', e => {
         if (!drag) return;
         const r = knob.getBoundingClientRect();
@@ -2131,7 +2657,15 @@
           const d = Math.abs(((a - v + 540) % 360) - 180);
           if (d < min) { min = d; best = n; }
         }
-        if (best) selectProduct(best);
+        if (best && best !== lastBest) {
+          lastBest = best;
+          // visual-only update during drag (no step completion)
+          if (state.productType !== best) {
+            state.productType = best;
+            productOptions.forEach(o => o.classList.toggle('active', o.dataset.value === best));
+            showLiveFeedback();
+          }
+        }
       });
     })();
 
@@ -2264,6 +2798,12 @@
     // RUN AUDIT
     // ═══════════════════════════════════════
     document.getElementById('runAuditBtn').addEventListener('click', function () {
+      // If audit already complete, this click acts as "Run Again" → reset
+      if (state.auditComplete) {
+        resetConsole();
+        return;
+      }
+
       const btn = this;
       const titleEl = btn.querySelector('.plate-title');
       const subEl = btn.querySelector('.plate-subtitle');
@@ -2277,21 +2817,49 @@
       subEl.textContent = 'Running UX diagnosis engine';
       clearLiveFeedback();
 
-      const sk = document.getElementById('signalKnob');
-      sk.style.transform = 'translateX(-50%) rotate(720deg)';
       setScreen('Analyzing...', 'Running UX diagnosis engine');
+      showLoader();
 
       setTimeout(() => {
         btn.classList.remove('running');
         titleEl.textContent = 'RUN FULL AUDIT';
         subEl.textContent = 'You are in experienced hand';
         btn.querySelector('.plate-progress').style.width = '0';
-        sk.style.transform = 'translateX(-50%) rotate(135deg)';
         state.currentStep = 8;
         highlightStep(8);
+        hideLoader();
         showDiagnosis(generateDiagnosis());
       }, 2500);
     });
+
+    // ═══════════════════════════════════════
+    // LOADER RENDER
+    // ═══════════════════════════════════════
+    function loaderHTML() {
+      let loaders = '';
+      for (let i = 0; i < 9; i++) loaders += '<div class="loader"></div>';
+      let ballLoaders = '';
+      for (let i = 0; i < 9; i++) ballLoaders += '<div class="loaderA"><div class="loader-ball"></div></div>';
+      return '<div class="loader-wrap"><div class="loader-main"><div class="loader-up">'
+        + '<div class="loaders">' + loaders + '</div>'
+        + '<div class="loadersB">' + ballLoaders + '</div>'
+        + '</div></div></div>';
+    }
+
+    function showLoader() {
+      let wrap = document.querySelector('.diagnosis-wrap');
+      if (!wrap) {
+        wrap = document.createElement('div');
+        wrap.className = 'diagnosis-wrap';
+        document.getElementById('screenText').parentElement.appendChild(wrap);
+      }
+      wrap.innerHTML = loaderHTML();
+    }
+
+    function hideLoader() {
+      const wrap = document.querySelector('.diagnosis-wrap');
+      if (wrap) wrap.innerHTML = '';
+    }
 
     // ═══════════════════════════════════════
     // LIVE FEEDBACK SYSTEM
@@ -2366,7 +2934,8 @@
     // ═══════════════════════════════════════
     function generateDiagnosis() {
       const blockers = [];
-      const pt = state.productType || 'Portfolio';
+      // If user never selected a product, use a generic product-agnostic entry
+      const pt = state.productType;
 
       // Based on product type
       const ptMap = {
@@ -2376,7 +2945,11 @@
         'Mobile App': { title: 'Early Retention Risk', why: 'Too many steps before showing core value. | Users may uninstall before experiencing the key benefit.' },
         'Fintech': { title: 'Trust Signal Gap', why: 'Missing trust signals like badges or compliance info. | Users may hesitate to enter sensitive data.' }
       };
-      blockers.push(ptMap[pt]);
+      if (pt && ptMap[pt]) {
+        blockers.push(ptMap[pt]);
+      } else {
+        blockers.push({ title: 'Product Type Not Set', why: 'No product category selected, so benchmarks are generic. | Select a product type for a more accurate diagnosis.' });
+      }
 
       // Based on goals + slider values
       if (state.goals.includes('Signup') && state.clarityAvg < 60)
