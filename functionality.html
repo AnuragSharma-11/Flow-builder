@@ -76,23 +76,19 @@
     }
 
     .card-label {
-      font-size: 11px;
+      font-size: 14px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 1.5px;
-      color: #1a1a1a;
-      background: linear-gradient(180deg, #f5f5f3, #e0dfdb);
+      letter-spacing: 2.5px;
+      color: #ffffff;
+      background: transparent;
       padding: 10px 20px;
       border-radius: 8px;
       width: 100%;
       text-align: center;
       flex-shrink: 0;
       margin-bottom: 16px;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.8),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.1),
-        0 2px 6px rgba(0, 0, 0, 0.5),
-        0 1px 0 rgba(255, 255, 255, 0.04);
+      box-shadow: none;
     }
 
     /* ═══════ TOP ROW ═══════ */
@@ -1202,7 +1198,23 @@
       background: linear-gradient(180deg, #1e1e20, #141416 40%, #101012 60%, #1a1a1c);
     }
 
-    /* ── Red LED indicator ── */
+    /* ── Struggle columns (toggle + LED + label stacked per option) ── */
+    .struggle-columns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .struggle-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    /* Red LED indicator (now stacked inside each column) */
     .dot-row {
       display: flex;
       gap: 36px;
@@ -1244,6 +1256,13 @@
       text-align: center;
       line-height: 1.5;
       width: 62px;
+      transition: color 0.3s, text-shadow 0.3s;
+    }
+
+    /* highlight label when its toggle is active */
+    .struggle-col.active .struggle-label {
+      color: #f0b060;
+      text-shadow: 0 0 6px rgba(240, 150, 10, 0.4);
     }
 
     /* ── Range Slider (User Clarity) ── */
@@ -2068,23 +2087,27 @@
       <div class="card" id="stepStruggle" data-step="3">
         <div class="card-label">WHERE USERS STRUGGLE</div>
         <div class="struggle-group">
-          <div class="pill-row" id="pillRow">
-            <div class="pill-toggle" data-struggle="Landing Page"></div>
-            <div class="pill-toggle" data-struggle="Onboarding"></div>
-            <div class="pill-toggle" data-struggle="Pricing"></div>
-            <div class="pill-toggle" data-struggle="Checkout"></div>
-          </div>
-          <div class="dot-row" id="dotRow">
-            <div class="dot-led"></div>
-            <div class="dot-led"></div>
-            <div class="dot-led"></div>
-            <div class="dot-led"></div>
-          </div>
-          <div class="struggle-labels">
-            <span class="struggle-label">LANDING<br>PAGE</span>
-            <span class="struggle-label">ON-<br>BOARDING</span>
-            <span class="struggle-label">PRICING</span>
-            <span class="struggle-label">CHECKOUT</span>
+          <div class="struggle-columns" id="pillRow">
+            <div class="struggle-col">
+              <div class="pill-toggle" data-struggle="Landing Page"></div>
+              <div class="dot-led"></div>
+              <span class="struggle-label">LANDING<br>PAGE</span>
+            </div>
+            <div class="struggle-col">
+              <div class="pill-toggle" data-struggle="Onboarding"></div>
+              <div class="dot-led"></div>
+              <span class="struggle-label">ON-<br>BOARDING</span>
+            </div>
+            <div class="struggle-col">
+              <div class="pill-toggle" data-struggle="Pricing"></div>
+              <div class="dot-led"></div>
+              <span class="struggle-label">PRICING</span>
+            </div>
+            <div class="struggle-col">
+              <div class="pill-toggle" data-struggle="Checkout"></div>
+              <div class="dot-led"></div>
+              <span class="struggle-label">CHECKOUT</span>
+            </div>
           </div>
         </div>
       </div>
@@ -2500,7 +2523,8 @@
 
       // reset pills + dot leds
       document.querySelectorAll('.pill-toggle').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('#dotRow .dot-led').forEach(d => d.classList.remove('active'));
+      document.querySelectorAll('.struggle-col .dot-led').forEach(d => d.classList.remove('active'));
+      document.querySelectorAll('.struggle-col').forEach(c => c.classList.remove('active'));
 
       // reset sliders to defaults
       const clarityHandle = document.getElementById('clarityHandle');
@@ -2697,10 +2721,14 @@
     // PILL TOGGLES
     // ═══════════════════════════════════════
     let struggleTimeout = null;
+    const struggleColLeds = document.querySelectorAll('.struggle-col .dot-led');
+    const struggleCols = document.querySelectorAll('.struggle-col');
     document.querySelectorAll('.pill-toggle').forEach((pill, i) => {
       pill.addEventListener('click', () => {
-        pill.classList.toggle('active');
-        document.querySelectorAll('#dotRow .dot-led')[i].classList.toggle('active', pill.classList.contains('active'));
+        const isOn = !pill.classList.contains('active');
+        pill.classList.toggle('active', isOn);
+        struggleColLeds[i].classList.toggle('active', isOn);
+        struggleCols[i].classList.toggle('active', isOn);
         state.struggles = [];
         document.querySelectorAll('.pill-toggle.active').forEach(p => state.struggles.push(p.dataset.struggle));
         showLiveFeedback();
